@@ -5,7 +5,11 @@ const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env
 const b64=(s:string)=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
 export default function Home(){
  const [user,setUser]=useState<User|null>(null),[email,setEmail]=useState(""),[password,setPassword]=useState("");
+ 
+ const [nickname,setNickname]=useState("");
+ const [todayList,setTodayList]=useState<{display_name:string|null}[]>([]);
  const [busy,setBusy]=useState(false),[msg,setMsg]=useState(""),[done,setDone]=useState(false),[streak,setStreak]=useState(0),[count,setCount]=useState(0),[reminders,setReminders]=useState(false);
+
  useEffect(()=>{supabase.auth.getUser().then(({data})=>setUser(data.user)); const {data:{subscription}}=supabase.auth.onAuthStateChange((_e,s)=>setUser(s?.user??null)); return ()=>subscription.unsubscribe()},[]);
  useEffect(()=>{if(user) refresh()},[user]);
  async function refresh(){if(!user)return; const today=new Date().toLocaleDateString("en-CA"); const {data}=await supabase.from("checkins").select("id").eq("user_id",user.id).eq("checkin_date",today).maybeSingle();setDone(!!data);
