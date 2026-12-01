@@ -6,8 +6,14 @@ import webpush from "web-push";
 export const runtime = "nodejs";
 
 export async function GET(req: Request) {
-  if (req.headers.get("authorization") !== `Bearer ${process.env.CRON_SECRET}`) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (
+    req.headers.get("authorization") !==
+    `Bearer ${process.env.CRON_SECRET}`
+  ) {
+    return NextResponse.json(
+      { error: "Unauthorized" },
+      { status: 401 }
+    );
   }
 
   const db = createClient(
@@ -26,7 +32,10 @@ export async function GET(req: Request) {
     .select("user_id,subscription,timezone,last_reminder_date");
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json(
+      { error: error.message },
+      { status: 500 }
+    );
   }
 
   const now = new Date();
@@ -57,14 +66,20 @@ export async function GET(req: Request) {
       continue;
     }
 
-    const payload = JSON.stringify({
-      title: "21:30 仰卧起坐提醒",
-      body: "该完成今天的 30 个仰卧起坐啦！完成后记得回来打卡。",
-      url: "/",
-    });
+    const payload = Buffer.from(
+      JSON.stringify({
+        title: "21:30 仰卧起坐提醒",
+        body: "该完成今天的 30 个仰卧起坐啦！完成后记得回来打卡。",
+        url: "/",
+      }),
+      "utf-8"
+    );
 
     try {
-      await webpush.sendNotification(row.subscription, payload);
+      await webpush.sendNotification(
+        row.subscription,
+        payload
+      );
 
       await db
         .from("push_subscriptions")
@@ -72,9 +87,10 @@ export async function GET(req: Request) {
         .eq("user_id", row.user_id);
 
       sent++;
-    } catch (error) {
+    } catch (e) {
       failed++;
-      const status = (error as { statusCode?: number })?.statusCode;
+
+      const status = (e as { statusCode?: number })?.statusCode;
 
       if (status === 404 || status === 410) {
         await db
