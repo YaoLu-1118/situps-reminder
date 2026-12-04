@@ -56,7 +56,7 @@ as $$
  where c.checkin_date = (now() at time zone 'UTC')::date
  order by c.created_at asc;
 $$;
-grant execute on function public.today_checkin_list(date) to authenticated;
+grant execute on function public.today_checkin_list() to authenticated;
 
 -- Automatically create the profile from the optional display_name supplied at signup.
 create or replace function public.handle_new_user_profile()
