@@ -59,7 +59,10 @@ export async function POST(req: Request) {
       console.error("Profile update failed:", profileError);
       await db.auth.admin.deleteUser(data.user.id);
       return NextResponse.json(
-        { error: "用户资料创建失败，请重试。" },
+        {
+          error: "用户资料创建失败",
+          detail: profileError.message
+        },
         { status: 500 }
       );
     }
