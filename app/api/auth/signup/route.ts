@@ -60,8 +60,7 @@ export async function POST(req: Request) {
       await db.auth.admin.deleteUser(data.user.id);
       return NextResponse.json(
         {
-          error: "用户资料创建失败",
-          detail: profileError.message
+          error: "用户资料创建失败" + profileError.message
         },
         { status: 500 }
       );
